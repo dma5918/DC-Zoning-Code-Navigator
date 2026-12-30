@@ -1,0 +1,6 @@
+{
+  "name": "DC Zoning Analysis & Compliance Pro",
+  "description": "Comprehensive Washington DC zoning code analyzer, code library, and compliance checker for architectural projects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
