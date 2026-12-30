@@ -74,7 +74,8 @@ export default function App() {
   const [proposedSideYard, setProposedSideYard] = useState('0');
   const [proposedPerviousSurface, setProposedPerviousSurface] = useState('15');
   const [proposedParking, setProposedParking] = useState('2');
-  const [proposedPenthouse, setProposedPenthouse] = useState('10 ft height, 1 story');
+  const [proposedPenthouseHeight, setProposedPenthouseHeight] = useState('10');
+  const [proposedPenthouseSetback, setProposedPenthouseSetback] = useState('1:1');
 
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
@@ -108,9 +109,7 @@ export default function App() {
       if (data.success && data.data) {
         const info = data.data;
         setPropertyQuestData(info);
-        if (info.zoningDistrict) {
-          setZoningDistrict(info.zoningDistrict);
-        }
+        // zoningDistrict remains under manual user control
         if (typeof info.isHistoricDistrict === 'boolean') {
           setIsHistoricDistrict(info.isHistoricDistrict);
         }
@@ -178,7 +177,7 @@ export default function App() {
         proposedSideYard: parseFloat(proposedSideYard) || 0,
         proposedPerviousSurface: parseFloat(proposedPerviousSurface) || 0,
         proposedParking: parseInt(proposedParking) || 0,
-        proposedPenthouse
+        proposedPenthouse: `${proposedPenthouseHeight} ft height, setback ratio ${proposedPenthouseSetback}`
       };
 
       const res = await fetch('/api/zoning-analyze', {
@@ -433,14 +432,24 @@ export default function App() {
                     </div>
 
                     {propertyQuestData && (
-                      <div className="mt-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-3 text-xs space-y-1.5">
+                      <div className="mt-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-3 text-xs space-y-2">
                         <div className="flex items-center justify-between text-emerald-300 font-semibold border-b border-emerald-500/20 pb-1">
                           <span>PropertyQuest Verified Data</span>
                           <span className="font-mono text-[10px] text-emerald-400">Sq: {propertyQuestData.square} | Lot: {propertyQuestData.lot}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-slate-300 pt-1">
-                          <div>Zoning: <strong className="text-emerald-400 font-mono">{propertyQuestData.zoningDistrict}</strong></div>
+                          <div className="flex items-center justify-between col-span-2 bg-emerald-900/20 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">
+                            <span>Suggested Zone: <strong className="text-emerald-400 font-mono">{propertyQuestData.zoningDistrict}</strong></span>
+                            <button
+                              type="button"
+                              onClick={() => setZoningDistrict(propertyQuestData.zoningDistrict)}
+                              className="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-medium transition-colors"
+                            >
+                              Apply Zone
+                            </button>
+                          </div>
                           <div>Lot Area: <strong className="text-white font-mono">{propertyQuestData.lotArea} sf</strong></div>
+                          <div>Frontage: <strong className="text-white font-mono">{propertyQuestData.frontage || 'N/A'} ft</strong></div>
                           <div className="col-span-2">
                             Historic: <strong className={propertyQuestData.isHistoricDistrict ? "text-amber-300" : "text-slate-400"}>
                               {propertyQuestData.isHistoricDistrict ? (propertyQuestData.historicName || "Yes (Historic District)") : "None"}
@@ -589,6 +598,29 @@ export default function App() {
                           value={proposedParking}
                           onChange={(e) => setProposedParking(e.target.value)}
                           className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white focus:border-emerald-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 pt-1">
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Penthouse Height (ft)</label>
+                        <input
+                          type="text"
+                          value={proposedPenthouseHeight}
+                          onChange={(e) => setProposedPenthouseHeight(e.target.value)}
+                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white focus:border-emerald-500"
+                          placeholder="e.g. 10"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Penthouse Setback Ratio</label>
+                        <input
+                          type="text"
+                          value={proposedPenthouseSetback}
+                          onChange={(e) => setProposedPenthouseSetback(e.target.value)}
+                          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white focus:border-emerald-500"
+                          placeholder="e.g. 1:1"
                         />
                       </div>
                     </div>
